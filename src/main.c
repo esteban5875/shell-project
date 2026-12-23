@@ -65,7 +65,6 @@ static char **parse_args(char *line)
 }
 
 int main() {
-  // Flush after every printf
   setbuf(stdout, NULL);
 
   const char *HOME = getenv("HOME");
