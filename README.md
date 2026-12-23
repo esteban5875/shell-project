@@ -19,7 +19,13 @@ V1 focuses on the fundamentals: string management, dynamic memory, processes, th
 
 ## Build and run
 
-You need a Linux (or other POSIX) system with `gcc` and `make`.
+You need a Linux (or other POSIX) system with `gcc`, `make` and the GNU Readline development library (used for line editing, history and arrow-key support).
+
+```sh
+sudo apt install libreadline-dev     # Debian/Ubuntu
+sudo dnf install readline-devel      # Fedora
+sudo pacman -S readline              # Arch
+```
 
 ```sh
 make        # build, the executable ends up in out/main

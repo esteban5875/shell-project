@@ -4,10 +4,11 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <errno.h>
+#include <readline/readline.h>
+#include <readline/history.h>
 
 #include "./include/built_ins.h"
 
-#define COMMAND_BUF_INIT 128
 #define SIZE_OF_BUILTINS_TABLE sizeof(built_ins_table) / sizeof(built_ins_table[0])
 #define ARGS_INITIAL_CAPACITY  64
 
@@ -67,9 +68,6 @@ int main() {
   // Flush after every printf
   setbuf(stdout, NULL);
 
-  char command_buf[COMMAND_BUF_INIT];
-  setbuf(stdout, NULL);
-
   const char *HOME = getenv("HOME");
 
   if (HOME == NULL || HOME[0] == '\0') {
@@ -79,21 +77,26 @@ int main() {
     
   for(;;)
   { 
-    printf("$ ");
-    
-    if (!fgets(command_buf, sizeof(command_buf), stdin)) {
+    char *line = readline("$ ");
+
+    if (line == NULL) {
       break;
     }
-    
-    command_buf[strlen(command_buf) - 1] = '\0';
-    char **argv = parse_args(command_buf);
-      
+
+    if (line[0] != '\0') {
+      add_history(line);
+    }
+
+    char **argv = parse_args(line);
+
     if (argv == NULL) {
+      free(line);
       continue;
     }
 
-    if (argv[0] == NULL) {                       
+    if (argv[0] == NULL) {
       free(argv);
+      free(line);
       continue;
     }
 
@@ -106,10 +109,8 @@ int main() {
         execvp(argv[0], argv);
         
         if (errno == ENOENT){
-          printf("%s: command not found\n", &command_buf);
+          printf("%s: command not found\n", argv[0]);
           _exit(126);
-          setbuf(stdout, NULL);
-          continue;
         }
 
         perror(argv[0]);
@@ -123,11 +124,12 @@ int main() {
         
       else{
         perror("fork");
-        continue;
       }
     } else {
       switch(built_in_table(argv[0])){
         case EXIT_BUILT_IN:
+          free(argv);
+          free(line);
           return 0;
         case ECHO_BUILT_IN:
           echo_built_in(argv);
@@ -141,9 +143,15 @@ int main() {
         case CD_BUILT_IN:
           cd_built_in(argv, HOME);
           break;
+        default:
+          break;
       }
     }
 
+    free(argv);
+    free(line);
     setbuf(stdout, NULL);
   }
+
+  return 0;
 }
