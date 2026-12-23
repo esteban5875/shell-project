@@ -39,4 +39,3 @@ The shell works like a classic bash shell: you type a command, press enter and g
 - Basic lexing of user input, splitting a line into a command and its arguments.
 - Error handling in C with `errno` and `perror`.
 - Better C practices, like checking return values, freeing allocated memory and compiling with warnings on.
-# shell-project
